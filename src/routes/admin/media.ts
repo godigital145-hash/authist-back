@@ -9,6 +9,7 @@ const FOLDERS = [
   'events',
   'associations',
   'experts',
+  'advisors',
 ] as const
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket }

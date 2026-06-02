@@ -125,6 +125,7 @@ export type Association = {
   name: string
   slug: string | null
   description: string | null
+  album: string | null
   logo: string | null
   website: string | null
   email: string | null
@@ -138,20 +139,34 @@ export type Association = {
 
 export type Expert = {
   id: string
-  name: string
+  advisor_id: string | null
   slug: string | null
-  specialty: string | null
-  photo: string | null
-  bio: string | null
-  city: string | null
-  email: string | null
-  phone: string | null
   advice_title: string | null
   advice_content: string | null
-  category: string | null
   featured: number
   published: number
   published_at: string | null
+  created_at: string
+  updated_at: string
+  // Champs historiques conservés pour compatibilité (lecture seule)
+  name?: string | null
+  specialty?: string | null
+  photo?: string | null
+  bio?: string | null
+  city?: string | null
+  email?: string | null
+  phone?: string | null
+  category?: string | null
+}
+
+export type Advisor = {
+  id: string
+  name: string
+  email: string | null
+  phone: string | null
+  facebook: string | null
+  twitter: string | null
+  photo: string | null
   created_at: string
   updated_at: string
 }
@@ -281,6 +296,7 @@ const associationSchema = {
   name: 'TEXT NOT NULL',
   slug: 'TEXT',
   description: 'TEXT',
+  album: 'TEXT',
   logo: 'TEXT',
   website: 'TEXT',
   email: 'TEXT',
@@ -294,7 +310,8 @@ const associationSchema = {
 
 const expertSchema = {
   id: 'TEXT PRIMARY KEY',
-  name: 'TEXT NOT NULL',
+  advisor_id: 'TEXT',
+  name: 'TEXT',
   slug: 'TEXT',
   specialty: 'TEXT',
   photo: 'TEXT',
@@ -308,6 +325,18 @@ const expertSchema = {
   featured: 'INTEGER NOT NULL',
   published: 'INTEGER NOT NULL',
   published_at: 'TEXT',
+  created_at: 'DATETIME NOT NULL',
+  updated_at: 'DATETIME NOT NULL',
+}
+
+const advisorSchema = {
+  id: 'TEXT PRIMARY KEY',
+  name: 'TEXT NOT NULL',
+  email: 'TEXT',
+  phone: 'TEXT',
+  facebook: 'TEXT',
+  twitter: 'TEXT',
+  photo: 'TEXT',
   created_at: 'DATETIME NOT NULL',
   updated_at: 'DATETIME NOT NULL',
 }
@@ -332,6 +361,7 @@ export function createModels(db: D1Database) {
     ContactMessages: factory.createUUIDModel<ContactMessage>('contacts', contactSchema as any),
     Associations:    factory.createUUIDModel<Association>('associations', associationSchema as any),
     Experts:         factory.createUUIDModel<Expert>('experts', expertSchema as any),
+    Advisors:        factory.createUUIDModel<Advisor>('advisors', advisorSchema as any),
   }
 }
 
@@ -352,7 +382,10 @@ export async function initDatabase(db: D1Database): Promise<void> {
   await models.ContactMessages.createTable()
   await models.Associations.createTable()
   await models.Experts.createTable()
+  await models.Advisors.createTable()
 
   // Migrations: colonnes ajoutées après la création initiale des tables
   await models.orm.addColumnIfNotExists('media_files', 'media_type', 'TEXT')
+  await models.orm.addColumnIfNotExists('associations', 'album', 'TEXT')
+  await models.orm.addColumnIfNotExists('experts', 'advisor_id', 'TEXT')
 }

@@ -12,6 +12,7 @@ import events from './events'
 import contacts from './contacts'
 import associations from './associations'
 import experts from './experts'
+import advisors from './advisors'
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket; ADMIN_SECRET: string }
 
@@ -31,5 +32,6 @@ admin.route('/events', events)
 admin.route('/contacts', contacts)
 admin.route('/associations', associations)
 admin.route('/experts', experts)
+admin.route('/advisors', advisors)
 
 export default admin

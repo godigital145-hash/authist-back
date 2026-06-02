@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { logActivity } from '../../lib/activity'
 import { createModels, type Event } from '../../../utils/tables'
+import { resolveSlug } from '../../../utils/slug'
 
 type Bindings = { DB: D1Database }
 
@@ -15,7 +16,7 @@ app.post('/', async (c) => {
 
   const created = await Events.create({
     title,
-    slug: (form.get('slug') as string) || null,
+    slug: resolveSlug(form.get('slug') as string | null, title),
     description: (form.get('description') as string) || null,
     location: (form.get('location') as string) || null,
     start_date: (form.get('start_date') as string) || null,
@@ -39,7 +40,7 @@ app.put('/:id', async (c) => {
 
   const data: Partial<Event> = {
     title,
-    slug: (form.get('slug') as string) || null,
+    slug: resolveSlug(form.get('slug') as string | null, title),
     description: (form.get('description') as string) || null,
     location: (form.get('location') as string) || null,
     start_date: (form.get('start_date') as string) || null,

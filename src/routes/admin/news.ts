@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { logActivity } from '../../lib/activity'
 import { createModels, type News } from '../../../utils/tables'
+import { resolveSlug } from '../../../utils/slug'
 
 type Bindings = { DB: D1Database }
 
@@ -15,7 +16,7 @@ app.post('/', async (c) => {
 
   const created = await News.create({
     title,
-    slug: (form.get('slug') as string) || null,
+    slug: resolveSlug(form.get('slug') as string | null, title),
     excerpt: (form.get('excerpt') as string) || null,
     content: (form.get('content') as string) || null,
     cover_image: coverKey,
@@ -40,7 +41,7 @@ app.put('/:id', async (c) => {
 
   const data: Partial<News> = {
     title,
-    slug: (form.get('slug') as string) || null,
+    slug: resolveSlug(form.get('slug') as string | null, title),
     excerpt: (form.get('excerpt') as string) || null,
     content: (form.get('content') as string) || null,
     author: (form.get('author') as string) || null,
